@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>⚕️ MedChallenge: Human Physiology Quiz</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            background: linear-gradient(135deg, #0b2b2b 0%, #1a4a4a 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        /* main game container */
+        .game-container {
+            max-width: 850px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(2px);
+            border-radius: 48px;
+            padding: 20px;
+            box-shadow: 0 25px 45px rgba(0, 0, 0, 0.3), inset 0 1px 2px rgba(255, 255, 255, 0.2);
+        }
+
+        /* screens */
+        .screen {
+            background: #fef9ef;
+            border-radius: 32px;
+            overflow: hidden;
+            box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.4);
+            transition: all 0.2s ease;
+        }
+
+        .start-screen, .end-screen {
+            text-align: center;
+            padding: 40px 30px 50px;
+        }
+
+        .game-screen {
+            padding: 20px 28px 30px;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            background: linear-gradient(120deg, #1f6e6e, #0a3b3b);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            margin-bottom: 16px;
+            letter-spacing: -0.5px;
+        }
+
+        .med-badge {
+            display: inline-block;
+            background: #d9e6e0;
+            padding: 8px 20px;
+            border-radius: 60px;
+            font-weight: 600;
+            color: #1a5a5a;
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+        }
+
+        .icon-med {
+            font-size: 3.8rem;
+            margin: 15px 0;
+        }
+
+        .description {
+            color: #2c5a5a;
+            margin-bottom: 30px;
+            font-weight: 500;
+            background: #e9f3ef;
+            display: inline-block;
+            padding: 8px 20px;
+            border-radius: 60px;
+            font-size: 0.9rem;
+        }
+
+        .btn {
+            border: none;
+            background: #1d6f6f;
+            color: white;
+            font-weight: bold;
+            font-size: 1.2rem;
+            padding: 14px 32px;
+            border-radius: 60px;
+            cursor: pointer;
+            transition: all 0.25s;
+            box-shadow: 0 5px 0 #0a3a3a;
+            font-family: inherit;
+            margin-top: 10px;
+        }
+
+        .btn:hover {
+            background: #135b5b;
+            transform: translateY(-2px);
+            box-shadow: 0 7px 0 #0a3a3a;
+        }
+
+        .btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 #0a3a3a;
+        }
+
+        .quiz-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+            margin-bottom: 25px;
+            padding-bottom: 12px;
+            border-bottom: 3px dashed #cbdcd0;
+        }
+
+        .score-timer {
+            display: flex;
+            gap: 20px;
+            background: #e6f0eb;
+            padding: 8px 18px;
+            border-radius: 60px;
+        }
+
+        .score-box, .timer-box {
+            font-weight: 800;
+            font-size: 1.3rem;
+        }
+
+        .score-box span, .timer-box span {
+            font-weight: 500;
+            color: #3d6b6b;
+            margin-right: 6px;
+        }
+
+        .progress {
+            background: #e0eae4;
+            border-radius: 40px;
+            height: 10px;
+            width: 100%;
+            margin: 12px 0 20px;
+        }
+
+        .progress-fill {
+            background: #1d6f6f;
+            width: 0%;
+            height: 10px;
+            border-radius: 40px;
+            transition: width 0.2s;
+        }
+
+        .question-text {
+            font-size: 1.65rem;
+            font-weight: 700;
+            color: #1f3e3e;
+            margin: 20px 0 28px;
+            line-height: 1.3;
+        }
+
+        .options-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            margin-bottom: 30px;
+        }
+
+        .option-btn {
+            background: #ffffff;
+            border: 2px solid #cde2d9;
+            border-radius: 60px;
+            padding: 14px 20px;
+            font-size: 1rem;
+            text-align: left;
+            font-weight: 500;
+            color: #1f3e3e;
+            cursor: pointer;
+            transition: all 0.15s;
+            font-family: inherit;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            background: #e7f2ed;
+            border-color: #1d6f6f;
+            transform: scale(1.01);
+        }
+
+        .option-btn.disabled-cursor, .option-btn:disabled {
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        .correct-feedback {
+            background: #b9e6d9;
+            border-left: 8px solid #1f8a4c;
+        }
+
+        .wrong-feedback {
+            background: #ffe1de;
+            border-left: 8px solid #c0422e;
+        }
+
+        .next-btn {
+            background: #2c7a4d;
+            width: 100%;
+            font-size: 1.2rem;
+            padding: 14px;
+            margin-top: 8px;
+        }
+
+        .end-stats {
+            background: #edf7f2;
+            border-radius: 28px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .final-score {
+            font-size: 3rem;
+            font-weight: 800;
+            color: #135b5b;
+        }
+
+        hr {
+            margin: 20px 0;
+            border: 1px solid #cfe3da;
+        }
+
+        @media (max-width: 550px) {
+            .game-screen { padding: 16px; }
+            .question-text { font-size: 1.3rem; }
+            .option-btn { padding: 10px 16px; font-size: 0.9rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="game-container" id="gameRoot">
+    <!-- START SCREEN (dynamic) -->
+</div>
+
+<script>
+    // --------------------------------------------------------------
+    // 40-QUESTION POOL (based on provided files & curriculum)
+    // Each question: { text, options: [A,B,C,D], correct: 0-index }
+    // --------------------------------------------------------------
+    const QUESTION_POOL = [
+        { text: "Which statement about intrapleural pressure is correct?", options: ["Always higher than atmospheric", "Always lower than intrapulmonary pressure", "Equals atmospheric pressure", "Rises above atmospheric during breathing"], correct: 1 },
+        { text: "Which blood vessel delivers oxygen and nutrients to the heart muscle itself?", options: ["Pulmonary artery", "Pulmonary vein", "Coronary vein", "Coronary artery"], correct: 3 },
+        { text: "Where are steroid hormones produced?", options: ["Adrenal medulla", "Thyroid gland", "Adrenal cortex", "Posterior pituitary"], correct: 2 },
+        { text: "Chronic overproduction of cortisol results in which disorder?", options: ["Addison’s disease", "Hyperthyroidism", "Cushing’s syndrome", "Diabetes insipidus"], correct: 2 },
+        { text: "Which hormone mainly raises blood calcium while reducing phosphate reabsorption?", options: ["Calcitonin", "Parathyroid hormone (PTH)", "Thyroid hormone", "Aldosterone"], correct: 1 },
+        { text: "Where are brush border enzymes like lactase located?", options: ["Secreted by pancreas", "Produced by crypts of Lieberkühn", "Attached to microvilli membranes", "Stored in gallbladder"], correct: 2 },
+        { text: "Which retinal area has highest cone density & sharpest vision?", options: ["Optic disc", "Macula lutea", "Fovea centralis", "Peripheral retina"], correct: 2 },
+        { text: "Which statement about somatic division of PNS is INCORRECT?", options: ["Receives signals from sense organs", "Receives somatic signals", "It is voluntary", "It is involuntary"], correct: 3 },
+        { text: "Which lung volume cannot be directly measured by spirometry?", options: ["Tidal volume", "Residual volume", "Expiratory reserve volume", "Inspiratory capacity"], correct: 1 },
+        { text: "Where are peripheral chemoreceptors for breathing regulation located?", options: ["Medulla oblongata", "Aortic and carotid bodies", "Pontine group", "Cerebral cortex"], correct: 1 },
+        { text: "Male sex hormones are primarily produced in which testicular cells?", options: ["Spermatogonia", "Sertoli cells", "Leydig cells", "Germ cells"], correct: 2 },
+        { text: "Fertilization normally occurs in which part of the uterine tube?", options: ["Isthmus", "Ampulla", "Infundibulum", "Fimbriae"], correct: 1 },
+        { text: "Which is NOT a role of insulin in nutrient storage?", options: ["Stimulates glucose uptake", "Stimulates glucose breakdown", "Stimulates fat synthesis", "Promotes protein synthesis"], correct: 1 },
+        { text: "Which is NOT a direct effect of glucagon?", options: ["Glycogenolysis in liver", "Increased glucose uptake into muscle", "Ketogenesis", "Gluconeogenesis"], correct: 1 },
+        { text: "The sensation of smell is detected by which receptor type?", options: ["Mechanoreceptors", "Nociceptors", "Photoreceptors", "Chemoreceptors"], correct: 3 },
+        { text: "Which stomach cells secrete HCl and intrinsic factor?", options: ["Chief cells", "Parietal cells", "G cells", "Mucous neck cells"], correct: 1 },
+        { text: "Obesity, moon face, buffalo hump, easy bruising suggest:", options: ["Addison's disease", "Cushing’s syndrome", "Hyperthyroidism", "Type 1 diabetes"], correct: 1 },
+        { text: "Hormone secreted by the posterior pituitary?", options: ["Growth hormone", "FSH", "Oxytocin", "Prolactin"], correct: 2 },
+        { text: "During normal quiet inspiration which occurs?", options: ["Diaphragm relaxes", "Intrapulmonary pressure rises above", "External intercostals contract", "Intrapleural pressure positive"], correct: 2 },
+        { text: "The Bohr effect describes that increased PCO2 and H+:", options: ["Increase Hb-O2 affinity", "Decrease affinity (enhance unloading)", "No effect", "Damage hemoglobin"], correct: 1 },
+        { text: "Which is a purely endocrine organ?", options: ["Pancreas", "Kidneys", "Thyroid gland", "Testes"], correct: 2 },
+        { text: "Which hormone triggers ovulation and promotes progesterone?", options: ["FSH", "LH", "Estrogen", "Inhibin"], correct: 1 },
+        { text: "Which pancreatic islet cells secrete glucagon?", options: ["Beta cells", "Alpha cells", "Delta cells", "F cells"], correct: 1 },
+        { text: "External respiration refers to:", options: ["Air movement in/out lungs", "Gas exchange between alveoli & blood", "Gas transport in blood", "Gas exchange in tissues"], correct: 1 },
+        { text: "Which is NOT a liver function?", options: ["Bile production", "Detoxification", "Production of intrinsic factor", "Storage of vitamins"], correct: 2 },
+        { text: "Which receptor senses pain?", options: ["Mechanoreceptors", "Thermoreceptors", "Nociceptors", "Chemoreceptors"], correct: 2 },
+        { text: "Proliferative phase of uterine cycle is stimulated by:", options: ["Progesterone", "Estrogen", "LH", "Inhibin"], correct: 1 },
+        { text: "Alveolar air compared to inspired air:", options: ["Higher O2, lower CO2", "Lower O2, higher CO2", "Same O2, higher CO2", "Lower O2, same CO2"], correct: 1 },
+        { text: "Deficiency in thyroxine (T4) would cause:", options: ["Weight loss, heat intolerance", "Weight gain, cold intolerance", "Hypercalcemia", "Hyperpigmentation"], correct: 1 },
+        { text: "Which is NOT a pancreatic enzyme?", options: ["Trypsin", "Amylase", "Lipase", "Lactase"], correct: 3 },
+        { text: "Cones in the retina are responsible for:", options: ["Night vision", "Color vision & high acuity", "Peripheral vision", "Black/white only"], correct: 1 },
+        { text: "Hormone primarily responsible for milk ejection:", options: ["Prolactin", "Oxytocin", "Estrogen", "Progesterone"], correct: 1 },
+        { text: "Majority of CO2 is transported in blood as:", options: ["Dissolved CO2", "Carbaminohemoglobin", "Bicarbonate ions", "Carbonic acid"], correct: 2 },
+        { text: "Phase of gastric secretion triggered by sight/smell of food:", options: ["Cephalic phase", "Gastric phase", "Intestinal phase", "Esophageal phase"], correct: 0 },
+        { text: "Cells that nourish maturing sperm & targeted by FSH:", options: ["Leydig cells", "Spermatogonia", "Sertoli cells", "Germ cells"], correct: 2 },
+        { text: "Function of surfactant from type II alveolar cells:", options: ["Trap bacteria", "Reduce surface tension", "Produce mucus", "Increase diffusion distance"], correct: 1 },
+        { text: "Mineralocorticoids like aldosterone are produced in:", options: ["Adrenal medulla", "Zona glomerulosa", "Zona fasciculata", "Zona reticularis"], correct: 1 },
+        { text: "Which is NOT a function of the conducting zone?", options: ["Warming air", "Filtering particles", "Gas exchange", "Conducting air"], correct: 2 },
+        { text: "Type 1 diabetes lab finding:", options: ["High glucose, low insulin, ketones", "Low glucose, high insulin", "High glucose, high insulin", "Normal glucose"], correct: 0 },
+        { text: "Cholecystokinin (CCK) action:", options: ["Stimulates liver bile & gallbladder contraction", "Inhibits pancreatic enzymes", "Stimulates gastric acid", "Relaxes gallbladder"], correct: 0 }
+    ];
+
+    // Game state variables
+    let currentQuestions = [];         // 20 randomly selected questions
+    let currentIndex = 0;
+    let score = 0;
+    let timeLeft = 60;                // seconds per question
+    let timerInterval = null;
+    let answered = false;
+    let selectedOptionIdx = null;
+    let quizActive = false;
+
+    // DOM elements container
+    const root = document.getElementById('gameRoot');
+
+    // Helper: shuffle an array (Fisher-Yates)
+    function shuffleArray(arr) {
+        for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+    }
+
+    // Randomly select 20 unique questions from pool
+    function selectRandomQuestions() {
+        const shuffledPool = shuffleArray([...QUESTION_POOL]);
+        return shuffledPool.slice(0, 20);
+    }
+
+    // stop timer if running
+    function stopTimer() {
+        if (timerInterval) {
+            clearInterval(timerInterval);
+            timerInterval = null;
+        }
+    }
+
+    // start timer for current question
+    function startTimer(callbackOnTimeout) {
+        if (timerInterval) stopTimer();
+        timerInterval = setInterval(() => {
+            if (!quizActive) return;
+            if (timeLeft <= 1) {
+                // time's up for this question
+                if (!answered) {
+                    stopTimer();
+                    // auto-timeout: mark as wrong without selecting option
+                    answered = true;
+                    // disable all option buttons and show correct answer feedback
+                    disableOptionsAndReveal(false, null);
+                    // after short delay move to next
+                    setTimeout(() => {
+                        nextQuestion();
+                    }, 1300);
+                } else {
+                    stopTimer();
+                }
+            } else {
+                timeLeft--;
+                updateTimerDisplay();
+            }
+        }, 1000);
+    }
+
+    function updateTimerDisplay() {
+        const timerSpan = document.querySelector('.timer-value');
+        if (timerSpan) timerSpan.innerText = timeLeft;
+        const timerCircle = document.querySelector('.timer-box');
+        if (timerCircle && timeLeft <= 10) timerCircle.style.color = "#c0422e";
+        else if (timerCircle) timerCircle.style.color = "#1f3e3e";
+    }
+
+    // Render game screen (current question)
+    function renderGameScreen() {
+        if (!quizActive) return;
+        const q = currentQuestions[currentIndex];
+        if (!q) return;
+
+        const progressPercent = ((currentIndex) / currentQuestions.length) * 100;
+        const html = `
+            <div class="screen game-screen">
+                <div class="quiz-header">
+                    <div class="score-timer">
+                        <div class="score-box"><span>🏆 SCORE</span> ${score}</div>
+                        <div class="timer-box"><span>⏱️ TIME</span> <span class="timer-value">${timeLeft}</span> s</div>
+                    </div>
+                    <div class="progress">
+                        <div class="progress-fill" style="width: ${progressPercent}%;"></div>
+                    </div>
+                </div>
+                <div class="question-text">${escapeHtml(q.text)}</div>
+                <div class="options-grid" id="optionsGrid">
+                    ${q.options.map((opt, idx) => `
+                        <button class="option-btn" data-opt-index="${idx}">${String.fromCharCode(65+idx)}. ${escapeHtml(opt)}</button>
+                    `).join('')}
+                </div>
+                <button class="btn next-btn" id="nextBtn">➡ NEXT QUESTION</button>
+            </div>
+        `;
+        root.innerHTML = html;
+        // attach event listeners to option buttons
+        const optButtons = document.querySelectorAll('.option-btn');
+        optButtons.forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                if (answered) return;
+                const idx = parseInt(btn.dataset.optIndex);
+                handleAnswer(idx);
+            });
+        });
+        document.getElementById('nextBtn').addEventListener('click', () => {
+            if (!answered) return;   // must answer before next
+            nextQuestion();
+        });
+        // re-attach timer display update
+        updateTimerDisplay();
+    }
+
+    function handleAnswer(selectedIdx) {
+        if (answered) return;
+        const q = currentQuestions[currentIndex];
+        const isCorrect = (selectedIdx === q.correct);
+        if (isCorrect) {
+            score++;
+        }
+        answered = true;
+        selectedOptionIdx = selectedIdx;
+        stopTimer();   // stop countdown for this question
+
+        // Visual feedback on options: highlight correct green, wrong selected red
+        const allOptions = document.querySelectorAll('.option-btn');
+        allOptions.forEach((btn, idx) => {
+            btn.disabled = true;
+            if (idx === q.correct) {
+                btn.classList.add('correct-feedback');
+            }
+            if (idx === selectedIdx && idx !== q.correct) {
+                btn.classList.add('wrong-feedback');
+            }
+        });
+
+        // also update score display
+        const scoreSpan = document.querySelector('.score-box');
+        if (scoreSpan) scoreSpan.innerHTML = `<span>🏆 SCORE</span> ${score}`;
+
+        // Prepare next after delay (user can also click next but next will wait for answered flag)
+    }
+
+    function disableOptionsAndReveal(userCorrect, selected) {
+        const q = currentQuestions[currentIndex];
+        const allOptions = document.querySelectorAll('.option-btn');
+        allOptions.forEach((btn, idx) => {
+            btn.disabled = true;
+            if (idx === q.correct) btn.classList.add('correct-feedback');
+            if (selected !== null && idx === selected && idx !== q.correct) btn.classList.add('wrong-feedback');
+        });
+    }
+
+    function nextQuestion() {
+        if (!quizActive) return;
+        if (currentIndex + 1 < currentQuestions.length) {
+            currentIndex++;
+            // reset timer
+            timeLeft = 60;
+            answered = false;
+            selectedOptionIdx = null;
+            stopTimer();
+            renderGameScreen();
+            startTimer();
+        } else {
+            // End of quiz
+            finishQuiz();
+        }
+    }
+
+    function finishQuiz() {
+        quizActive = false;
+        stopTimer();
+        const percentage = Math.round((score / currentQuestions.length) * 100);
+        let gradeMsg = "";
+        if (percentage >= 85) gradeMsg = "🏅 Outstanding! Physiology expert!";
+        else if (percentage >= 65) gradeMsg = "👍 Good work! Keep learning!";
+        else gradeMsg = "📚 Review the slides and try again!";
+        
+        const endHtml = `
+            <div class="screen end-screen">
+                <div class="icon-med">🫀🧠</div>
+                <h1>Quiz Completed</h1>
+                <div class="end-stats">
+                    <div class="final-score">${score} / ${currentQuestions.length}</div>
+                    <p style="margin-top: 12px; font-size:1.2rem;">${percentage}% correct</p>
+                    <p style="color:#2c6e6e;">${gradeMsg}</p>
+                </div>
+                <button class="btn" id="restartBtn">🔄 PLAY AGAIN</button>
+                <div style="margin-top: 20px; font-size:0.8rem; color:#6d8f8f;">⚕️ 60s per question | Random 20 from 40</div>
+            </div>
+        `;
+        root.innerHTML = endHtml;
+        document.getElementById('restartBtn').addEventListener('click', () => {
+            initGame();
+        });
+    }
+
+    // Start screen and game initialization
+    function initGame() {
+        stopTimer();
+        quizActive = false;
+        const startHtml = `
+            <div class="screen start-screen">
+                <div class="med-badge">🧬 HC1003 Physiology | MedChallenge 🧪</div>
+                <div class="icon-med">🫁⚡</div>
+                <h1>Human Physiology<br>Quiz Arena</h1>
+                <p style="margin: 20px 0; font-size: 1.1rem; background: #e3f0ea; padding: 12px 20px; border-radius: 32px;">
+                    ⏱️ <strong>60 seconds per question</strong><br>
+                    🎲 20 random questions each session<br>
+                    🧠 Endocrine | Reproduction | Neuro | Respiratory | GI
+                </p>
+                <button class="btn" id="startBtn">🎯 START CHALLENGE</button>
+                <div style="margin-top: 24px;"><span style="background:#c8e0d6; padding:6px 14px; border-radius: 60px;">📚 40-question bank</span></div>
+            </div>
+        `;
+        root.innerHTML = startHtml;
+        document.getElementById('startBtn').addEventListener('click', () => {
+            // reset all state
+            currentQuestions = selectRandomQuestions();  // fresh 20
+            currentIndex = 0;
+            score = 0;
+            timeLeft = 60;
+            answered = false;
+            selectedOptionIdx = null;
+            quizActive = true;
+            stopTimer();
+            renderGameScreen();
+            startTimer();
+        });
+    }
+
+    function escapeHtml(str) {
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        }).replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g, function(c) {
+            return c;
+        });
+    }
+
+    // Start the app
+    initGame();
+</script>
+</body>
+</html>
